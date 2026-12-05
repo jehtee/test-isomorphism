@@ -7,22 +7,25 @@ description), do the vectors that AI models produce from those inputs agree?
 
 Each line asks one question about the same rooms. If **Claim A** is right, the models should score close to the best
 possible with these inputs. If **Claim B** is right, they should score no higher than what the raw pixels and letters
-already share with no AI, or than chance. Scores run from 0 (nothing shared) to 1 (everything shared). "Found" is the range
-over four model readouts (Gemma 4 31B and Qwen3.8 27B, each read two ways); the gaps use the best readout, the one most
-favourable to Claim A.
+already share with no AI, or than chance. "Found" is the range over four model readouts (Gemma 4 31B and Qwen3.8 27B,
+each read two ways).
 
-| Question | Claim B predicts | Claim A predicts | Found | Gap to A | Gap to B | Closer to |
+**Toward Claim A** puts every question on one scale: 0% means the models scored exactly what Claim B predicts, 100% exactly
+what Claim A predicts. The answer is read from the best readout, the one most favourable to Claim A: under 10% No, 10–35%
+Slightly, 35–65% Partly, 65–90% Mostly, 90% or more Yes.
+
+| Question | Answer | Found | Claim B predicts | Claim A predicts | Toward Claim A | Closer to |
 |---|---|---|---|---|---|---|
 | ***Everyday descriptions (the main test)*** | | | | | | |
-| Do the scan and the English description share the same structure? | 0.10 | 0.97 | 0.04 to 0.10 | −0.86 | 0.00 | **Claim B** |
-| Do they share the same nearest neighbours? | 0.11 | 0.76 | 0.07 to 0.10 | −0.66 | −0.01 | **Claim B** |
-| Do the English and Klingon descriptions share the same structure? | 0.07 | 0.96 | 0.00 to 0.01 | −0.95 | −0.06 | **Claim B** |
-| Given a scan, does the model pick out its own description? | 0.5% | 79% | 0.0% to 1.4% | −78 pts | +1 pts | **Claim B** |
-| …and after fitting a rotation to line them up? | 0.5% | 79% | 1.0% to 5.3% | −74 pts | +5 pts | **Claim B** |
+| Do the scan and the English description share the same structure? | **No** | 0.04 to 0.10 | 0.10 | 0.97 | 0% | Claim B |
+| Do they share the same nearest neighbours? | **No** | 0.07 to 0.10 | 0.11 | 0.76 | 0% | Claim B |
+| Do the English and Klingon descriptions share the same structure? | **No** | 0.00 to 0.01 | 0.07 | 0.96 | 0% | Claim B |
+| Given a scan, does the model pick out its own description? | **No** | 0.0% to 1.4% | 0.5% | 79% | 0% to 1% | Claim B |
+| …and after fitting a rotation to line them up? | **No** | 1.0% to 5.3% | 0.5% | 79% | 1% to 6% | Claim B |
 | ***Most charitable case: identical measurements in scan and text*** | | | | | | |
-| Do the scan and the English description share the same structure? | 0.11 | 1.00 | 0.18 to 0.54 | −0.46 | +0.43 | **Between** |
-| Given a scan, does the model pick out its own description? | 0.8% | 100% | 0.0% to 0.8% | −99 pts | 0 pts | **Claim B** |
-| …and after fitting a rotation to line them up? | 0.8% | 100% | 12% to 22% | −78 pts | +21 pts | **Claim B** |
+| Do the scan and the English description share the same structure? | **Partly** | 0.18 to 0.54 | 0.11 | 1.00 | 8% to 48% | Between |
+| Given a scan, does the model pick out its own description? | **No** | 0.0% to 0.8% | 0.8% | 100% | 0% | Claim B |
+| …and after fitting a rotation to line them up? | **Slightly** | 12% to 22% | 0.8% | 100% | 11% to 22% | Claim B |
 
 **With everyday descriptions, every line lands on Claim B's prediction.** Only the most charitable case, with the same
 numbers written into both the scan's room and the text, gets partway, and even then a model can't pick out a scan's own

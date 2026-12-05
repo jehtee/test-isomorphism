@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One room, three descriptions: do the vectors agree?</title>
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <header>
@@ -18,9 +18,11 @@
       possible with these inputs. If <b>Claim B</b> is right, they should score no higher than what the raw pixels and letters
       already share with no AI, or than chance. Scores run from 0 (nothing shared) to 1 (everything shared).</p>
     <div id="scorecard"></div>
-    <p class="sc-legend"><span class="sc-key sc-key-b"></span>Claim B's prediction <span class="sc-key sc-key-a"></span>Claim A's
-      prediction <span class="sc-key sc-key-found"></span>what the four model readouts scored. Gaps use the best readout, the one most
-      favourable to Claim A.</p>
+    <p class="sc-legend"><b>Toward Claim A</b> puts every question on one scale: 0% means the models scored exactly what Claim B
+      predicts, 100% exactly what Claim A predicts. On the bar, <span class="sc-key sc-key-b"></span>Claim B's prediction is at the left,
+      <span class="sc-key sc-key-a"></span>Claim A's at the right, and <span class="sc-key sc-key-found"></span>the four model readouts
+      in between. The answer is read from the best readout, the one most favourable to Claim A: under 10% No, 10–35% Slightly,
+      35–65% Partly, 65–90% Mostly, 90% or more Yes.</p>
     <p><b>With everyday descriptions, every line lands on Claim B's prediction.</b> Only the most charitable case, with the same
       numbers written into both the scan's room and the text, gets partway, and even then a model can't pick out a scan's own
       description without a fitted mapping.</p>
@@ -374,6 +376,6 @@
 </section>
 
 <div id="tip" role="tooltip" hidden></div>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

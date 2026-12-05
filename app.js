@@ -334,7 +334,7 @@ function drawSplit() {
 
 // ---------------------------------------------------------------- scorecard (top of page)
 // Each line: what Claim B predicts (what the raw inputs share, or chance), what Claim A predicts (the best possible
-// with these inputs), and the range the four model readouts scored. Gaps use the best readout, the most favourable to A.
+// with these inputs), and the range the four model readouts scored.
 function scorecardRows() {
   const models = R.models.map((m) => m.id).filter((m) => m !== "raw");
   const rows = [];
@@ -366,37 +366,40 @@ function scorecardRows() {
   }
   return rows;
 }
+// "Toward Claim A": where a score sits on the way from Claim B's prediction (0%) to Claim A's (100%). One unit for every
+// question, whatever the underlying score. The answer to each question is read off the best readout's position.
+const towardA = (v, b, a) => (v - b) / (a - b);
+function answerFor(t) {
+  return t < 0.1 ? "No" : t < 0.35 ? "Slightly" : t < 0.65 ? "Partly" : t < 0.9 ? "Mostly" : "Yes";
+}
 function drawScorecard() {
   const fmt = (v, unit) => (unit === "pct" ? `${(v * 100).toFixed(v < 0.1 ? 1 : 0)}%` : v.toFixed(2));
-  const gap = (v, unit) => {
-    const mag = unit === "pct" ? `${Math.abs(v * 100).toFixed(0)} pts` : Math.abs(v).toFixed(2);
-    return /^0(\.00)?( pts)?$/.test(mag) ? mag : (v >= 0 ? "+" : "−") + mag;
-  };
+  const pctTxt = (t) => (t <= 0 ? "0%" : `${Math.round(t * 100)}%`);
   const t = el("table", { class: "scorecard" });
   const h = el("tr");
-  ["Question", "Claim B predicts", "Claim A predicts", "Found (4 readouts)", "", "Gap to A", "Gap to B", "Closer to"]
+  ["Question", "Answer", "Found", "Claim B predicts", "Claim A predicts", "Toward Claim A", "", "Closer to"]
     .forEach((x) => h.append(el("th", {}, x)));
   const thead = el("thead"); thead.append(h); t.append(thead);
   const tb = el("tbody");
   for (const r of scorecardRows()) {
     if (r.group) { const tr = el("tr", { class: "group-row" }); tr.append(el("td", { colspan: 8 }, r.group)); tb.append(tr); continue; }
     const lo = Math.min(...r.found), hi = Math.max(...r.found);
-    const ga = hi - r.a, gb = hi - r.b;
-    const verdict = Math.abs(gb) + 0.1 < Math.abs(ga) ? "Claim B" : Math.abs(ga) + 0.1 < Math.abs(gb) ? "Claim A" : "Between";
+    const tLo = towardA(lo, r.b, r.a), tHi = towardA(hi, r.b, r.a);
+    const closer = tHi < 0.4 ? "Claim B" : tHi > 0.6 ? "Claim A" : "Between";
+    const clamp = (x) => Math.max(0, Math.min(1, x));
     const bar = el("div", { class: "sc-bar", role: "img",
-      "aria-label": `Claim B ${fmt(r.b, r.unit)}, Claim A ${fmt(r.a, r.unit)}, found ${fmt(lo, r.unit)} to ${fmt(hi, r.unit)}` });
-    const pos = (v) => `${Math.max(0, Math.min(1, v)) * 100}%`;
+      "aria-label": `${pctTxt(tLo)} to ${pctTxt(tHi)} of the way from Claim B's prediction to Claim A's` });
     const band = el("span", { class: "sc-found" });
-    band.style.left = pos(lo); band.style.width = `calc(${pos(hi)} - ${pos(lo)} + 4px)`;
-    const tb_ = el("span", { class: "sc-b" }); tb_.style.left = pos(r.b);
-    const ta = el("span", { class: "sc-a" }); ta.style.left = pos(r.a);
-    bar.append(band, tb_, ta);
+    band.style.left = `${clamp(tLo) * 100}%`; band.style.width = `calc(${(clamp(tHi) - clamp(tLo)) * 100}% + 4px)`;
+    const tbk = el("span", { class: "sc-b" }); tbk.style.left = "0%";
+    const tak = el("span", { class: "sc-a" }); tak.style.left = "100%";
+    bar.append(band, tbk, tak);
     const tr = el("tr");
-    const cells = [r.q, fmt(r.b, r.unit), fmt(r.a, r.unit), `${fmt(lo, r.unit)} to ${fmt(hi, r.unit)}`];
-    cells.forEach((x, k) => tr.append(el("td", k === 0 ? { class: "q" } : {}, x)));
+    tr.append(el("td", { class: "q" }, r.q), el("td", { class: "answer" }, answerFor(tHi)),
+              el("td", {}, `${fmt(lo, r.unit)} to ${fmt(hi, r.unit)}`), el("td", {}, fmt(r.b, r.unit)), el("td", {}, fmt(r.a, r.unit)),
+              el("td", {}, pctTxt(tLo) === pctTxt(tHi) ? pctTxt(tHi) : `${pctTxt(tLo)} to ${pctTxt(tHi)}`));
     const bc = el("td"); bc.append(bar); tr.append(bc);
-    tr.append(el("td", {}, gap(ga, r.unit)), el("td", {}, gap(gb, r.unit)),
-              el("td", { class: "verdict-" + verdict.replace(" ", "").toLowerCase() }, verdict));
+    tr.append(el("td", { class: "verdict-" + closer.replace(" ", "").toLowerCase() }, closer));
     tb.append(tr);
   }
   t.append(tb);
